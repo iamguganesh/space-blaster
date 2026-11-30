@@ -1,8 +1,8 @@
-# 🚀 Star Blaster
+# 🚀 Space Blaster
 
-A colorful, endless **3D space shooter** that runs right in your browser. Fly your ship, blast cute space rocks and broken satellites, build huge combos, and fight to reach **#1 on the leaderboard**!
+A free game by **K.G.ZENON Games**. A colorful, endless **3D space shooter** that runs right in your browser. Fly your ship, blast cute space rocks and broken satellites, build huge combos, and fight to reach **#1 on the leaderboard**!
 
-▶️ **Play now:** https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/
+▶️ **Play now:** https://iamguganesh.github.io/space-blaster/
 
 ## ✨ Features
 
@@ -48,7 +48,7 @@ Without the URL, the game still works, just without the leaderboard.
 1. Upload `index.html`, `style.css` and `game.js` to the **root** of your repository.
 2. Go to **Settings → Pages**.
 3. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, then **Save**.
-4. After a minute or two, your game is live at `https://YOUR-USERNAME.github.io/YOUR-REPO-NAME/`.
+4. After a minute or two, your game is live at `https://iamguganesh.github.io/space-blaster/`.
 
 ## 🛠️ Built with
 

@@ -126,7 +126,7 @@ function over(){st='over';sfx('over');hum(0);burst(ship.position,40);ship.visibl
 if(score>best){best=score;try{localStorage.setItem('sb_best',best)}catch(e){}}
 showOv('Oops! Boom!','Score: <b>'+score.toLocaleString('en-IN')+'</b><br>Best: '+best.toLocaleString('en-IN'),'Play Again');lbSubmit()}
 $('go').addEventListener('click',start);
-showOv('Star Blaster',touch?'Drag the joystick to fly.<br>Your ship shoots automatically!':'Move: WASD / Arrow keys<br>Your ship shoots automatically!','Play');board();
+showOv('Space Blaster',touch?'Drag the joystick to fly.<br>Your ship shoots automatically!':'Move: WASD / Arrow keys<br>Your ship shoots automatically!','Play');board();
 
 function hit(e){combo++;comboT=1.6;PR.forEach((p,i)=>{if(combo===p[0]){say(p[1]);sfx('praise',i)}});
 $('combo').textContent=combo>1?'Combo x'+combo:'';burst(e.m.position,3);
