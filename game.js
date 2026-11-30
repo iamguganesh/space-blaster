@@ -45,10 +45,12 @@ function mesh(g,m,sx,sy,sz,x=0,y=0,z=0){const o=new THREE.Mesh(g,m);o.scale.set(
 
 // ---- Spaceship (nose points away from camera) ----
 const ship=new THREE.Group();
-{const b=mesh(G.cone,lam(0xff5ea8),.6,1.2,.6);b.rotation.x=-Math.PI/2;ship.add(b);
-ship.add(mesh(G.box,lam(0xffc93c),3,.12,1,0,0,.5),mesh(G.box,lam(0x4dd8ff),.12,.8,.7,0,.45,.8),
-mesh(G.sph,lam(0xbfefff),.35,.3,.6,0,.35,0),mesh(G.sph,bas(0xff9a3d),.3,.3,.5,0,0,1.3),
-mesh(G.box,lam(0x7cff6b),.15,.15,.9,-1.4,0,.2),mesh(G.box,lam(0x7cff6b),.15,.15,.9,1.4,0,.2));}
+const SH={};
+{const b=SH.body=mesh(G.cone,lam(0xff5ea8),.6,1.2,.6);b.rotation.x=-Math.PI/2;
+SH.wing=mesh(G.box,lam(0xffc93c),3,.12,1,0,0,.5);SH.fin=mesh(G.box,lam(0x4dd8ff),.12,.8,.7,0,.45,.8);
+SH.pod=[-1.4,1.4].map(x=>mesh(G.box,lam(0x7cff6b),.15,.15,.9,x,0,.2));
+SH.crown=new THREE.Group();[[-.2,.18],[0,.28],[.2,.18]].forEach(([x,h])=>SH.crown.add(mesh(G.cone,lam(0xffd84a),.1,h,.1,x,.6+h,.25)));SH.crown.visible=false;
+ship.add(b,SH.wing,SH.fin,...SH.pod,SH.crown,mesh(G.sph,lam(0xbfefff),.35,.3,.6,0,.35,0),mesh(G.sph,bas(0xff9a3d),.3,.3,.5,0,0,1.3));}
 scene.add(ship);
 
 // ---- Enemies: cute rocks, broken satellites, comets ----
@@ -85,7 +87,7 @@ const stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.3
 
 // ---- Input ----
 const keys={},joy={x:0,y:0},stick=$('stick'),knob=$('knob');let jid=null;
-addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;keys[e.code]=1;if(e.code=='KeyM')mute();if((e.code=='Space'||e.code=='Enter')&&st!='play')start()});
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;keys[e.code]=1;if(e.code=='KeyM')mute();if((e.code=='Space'||e.code=='Enter')&&st!='play'&&$('rp').classList.contains('hide'))start()});
 addEventListener('keyup',e=>keys[e.code]=0);
 function jm(e){const r=stick.getBoundingClientRect(),dx0=e.clientX-(r.left+r.width/2),dy0=e.clientY-(r.top+r.height/2),m=r.width/2,d=Math.hypot(dx0,dy0),k=d>m?m/d:1,dx=dx0*k,dy=dy0*k;joy.x=dx/m;joy.y=-dy/m;knob.style.transform=`translate(${dx}px,${dy}px)`}
 stick.addEventListener('pointerdown',e=>{jid=e.pointerId;stick.setPointerCapture(jid);jm(e)});
@@ -99,6 +101,53 @@ let st='menu',score=0,lives=3,time=0,up=0,fireT=0,spT=0,combo=0,comboT=0,inv=0,e
 const PR=[[5,'Nice!'],[10,'Great!'],[20,'Awesome!'],[35,'Super!'],[50,'Fantastic!'],[75,'Incredible!'],[100,'LEGENDARY!']];
 function say(t,id){const el=$(id||'praise');el.textContent=t;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
 function hearts(){$('lives').textContent='♥'.repeat(Math.max(lives,0))+'♡'.repeat(3-Math.max(lives,0))}
+// ---- Rewards: achievements, 2-day season track, unlockable ships (saved on this device) ----
+const SV={stars:0,kills:0,score:0,runs:0,days:[],ach:{},own:['pink'],skin:'pink',sid:0,sp:0,tier:0,badges:[]};
+try{Object.assign(SV,JSON.parse(localStorage.getItem('sb_save')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('sb_save',JSON.stringify(SV))}catch(e){}};
+let rk=0,rmax=0,rhit=0,rev=0,tab=0;const news=[];
+const WIN=48*36e5,S0=10393,sidNow=()=>Math.floor(Date.now()/WIN);
+const ACH=[
+{id:'first',i:'🎯',n:'First Blast',d:'Destroy your first space object',s:10,t:()=>rk>=1},
+{id:'c10',i:'🔥',n:'Combo Kid',d:'Reach a 10 combo',s:15,t:()=>rmax>=10},
+{id:'c50',i:'⚡',n:'Combo Master',d:'Reach a 50 combo',s:40,t:()=>rmax>=50},
+{id:'s60',i:'🛡️',n:'Survivor',d:'Survive 60 seconds',s:20,t:()=>time>=60},
+{id:'s180',i:'🦸',n:'Space Hero',d:'Survive 3 minutes',s:60,t:()=>time>=180},
+{id:'u5',i:'🚀',n:'Mega Ship',d:'Upgrade to Mega Spread',s:40,t:()=>up>=5},
+{id:'k100',i:'🪨',n:'Rock Crusher',d:'Destroy 100 things in total',s:30,t:()=>SV.kills+rk>=100,p:()=>[SV.kills+rk,100]},
+{id:'sc5k',i:'⭐',n:'Star Collector',d:'Score 5,000 in one game',s:25,t:()=>score>=5000},
+{id:'clean',i:'✨',n:'Untouchable',d:'Survive 45 seconds without a hit',s:30,t:()=>!rhit&&time>=45},
+{id:'ev',i:'☄️',n:'Storm Rider',d:'Survive a Meteor Shower or Junk Zone',s:25,t:()=>rev>=1},
+{id:'d3',i:'📅',n:'Regular Pilot',d:'Play on 3 different days',s:30,t:()=>SV.days.length>=3,p:()=>[SV.days.length,3]}];
+const TI=[{p:2000,s:20},{p:8000,s:40},{p:20000,s:80},{p:50000,s:150},{p:100000,s:300,skin:'royal'}];
+const SK=[{id:'pink',n:'Pinky',c:0,b:0xff5ea8,w:0xffc93c,f:0x4dd8ff,p:0x7cff6b},{id:'ocean',n:'Ocean',c:60,b:0x2f9bff,w:0xbfefff,f:0xffffff},{id:'lime',n:'Lime',c:120,b:0x7cff6b,w:0x1fa34a,f:0xffe45c},{id:'gold',n:'Golden',c:250,b:0xffc93c,w:0xfff1a8,f:0xff8a3d},{id:'rainbow',n:'Rainbow',c:500,r:1},{id:'royal',n:'Royal',c:0,b:0xb07cff,w:0xffe45c,f:0xffd84a,crown:1,lock:1}];
+const RM=[0,1,2].map(()=>new THREE.MeshLambertMaterial({flatShading:true}));let rh=0;
+function rain(dt){rh+=dt*.4;RM.forEach((m,i)=>m.color.setHSL((rh+i/3)%1,.9,.6))}
+function applySkin(){const k=SK.find(x=>x.id==SV.skin)||SK[0];SH.body.material=k.r?RM[0]:lam(k.b);SH.wing.material=k.r?RM[1]:lam(k.w);SH.fin.material=k.r?RM[2]:lam(k.f);SH.pod.forEach(p=>p.material=k.r?RM[2]:lam(k.p||k.f));SH.crown.visible=!!k.crown}
+function seasonCheck(){const n=sidNow();if(SV.sid!==n){if(SV.sid&&SV.tier>0){SV.badges.push([SV.sid-S0+1,SV.tier]);SV.badges=SV.badges.slice(-30)}SV.sid=n;SV.sp=0;SV.tier=0;save()}}
+function checkAch(){for(const a of ACH)if(!SV.ach[a.id]&&a.t()){SV.ach[a.id]=1;SV.stars+=a.s;save();if(st=='play'){say(a.i+' '+a.n+'! +'+a.s+'⭐','toast');sfx('up')}else news.push(a.i+' '+a.n+' +'+a.s+'⭐')}}
+function rwLabel(){$('rw').textContent='🎁 Rewards · ⭐ '+SV.stars}
+function endRewards(){news.length=0;checkAch();SV.kills+=rk;SV.score+=score;SV.runs++;rk=0;const g=Math.floor(score/100);SV.stars+=g;seasonCheck();SV.sp+=score;
+while(SV.tier<TI.length&&SV.sp>=TI[SV.tier].p){const t=TI[SV.tier++];SV.stars+=t.s;news.push('🎁 Season tier '+SV.tier+' reached! +'+t.s+'⭐'+(t.skin?' + Royal Ship!':''));if(t.skin&&!SV.own.includes(t.skin))SV.own.push(t.skin)}
+save();rwLabel();return '<br>⭐ +'+g+' stars'+news.map(x=>'<br>'+x).join('')}
+const mk=(t,c,x,p)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(p)p.appendChild(e);return e};
+function renderRw(){seasonCheck();rwLabel();$('rstars').textContent='⭐ '+SV.stars;
+document.querySelectorAll('#rtabs button').forEach(b=>b.classList.toggle('on',+b.dataset.t===tab));const c=$('rbody');c.textContent='';
+if(tab==0)ACH.forEach(a=>{const d=SV.ach[a.id],r=mk('div','ri'+(d?' done':''),null,c);mk('span','ic',a.i,r);const m=mk('div','tx',null,r);mk('b',null,a.n,m);mk('div',null,a.d,m);if(a.p&&!d){const[v,x]=a.p();mk('div','pr',Math.min(v,x)+' / '+x,m)}mk('span','rw',d?'✔':'+'+a.s+'⭐',r)});
+else if(tab==1){const t=Math.max(0,Math.floor(((sidNow()+1)*WIN-Date.now())/1000));
+mk('div','sh','Season '+(sidNow()-S0+1)+' · ends in '+Math.floor(t/86400)+'d '+Math.floor(t%86400/3600)+'h '+Math.floor(t%3600/60)+'m',c);
+mk('div','sp2','Season points: '+SV.sp.toLocaleString('en-IN')+'. The score of every game adds up. Resets with the leaderboard.',c);
+TI.forEach((x,i)=>{const d=SV.tier>i,r=mk('div','ri'+(d?' done':''),null,c);mk('span','ic',d?'✔':i+1,r);const m=mk('div','tx',null,r);mk('b',null,x.p.toLocaleString('en-IN')+' points',m);mk('div',null,'+'+x.s+'⭐'+(x.skin?' + Royal Ship with a crown!':''),m);mk('i',null,null,mk('div','bar',null,m)).style.width=Math.min(100,SV.sp/x.p*100)+'%'});
+if(SV.badges.length){mk('div','sh','Past season badges',c);mk('div','sp2',SV.badges.map(b=>'Season '+b[0]+': tier '+b[1]).join(' · '),c)}}
+else SK.forEach(k=>{const own=SV.own.includes(k.id),r=mk('div','ri'+(SV.skin==k.id?' done':''),null,c),w=mk('span','sw',null,r);
+w.style.background=k.r?'linear-gradient(90deg,red,orange,yellow,lime,cyan,blue,violet)':'#'+k.b.toString(16).padStart(6,'0');
+mk('div','tx',k.n+(k.lock?' (season reward)':''),r);
+const b=mk('button','rb',SV.skin==k.id?'Equipped':own?'Equip':k.lock?'🔒':'⭐ '+k.c,r);
+b.onclick=()=>{if(own)SV.skin=k.id;else if(!k.lock&&SV.stars>=k.c){SV.stars-=k.c;SV.own.push(k.id);SV.skin=k.id}else return;applySkin();save();renderRw()}})}
+$('rw').onclick=()=>{tab=0;$('rp').classList.remove('hide');renderRw()};
+$('rx').onclick=()=>$('rp').classList.add('hide');
+document.querySelectorAll('#rtabs button').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;renderRw()});
+applySkin();seasonCheck();rwLabel();
 // ---- Leaderboard (set API to your Cloudflare Worker URL) ----
 const API='https://spaceblaster.guganeshkumar989.workers.dev';
 let me='',tok=null,resetAt=0;try{me=localStorage.getItem('sb_name')||''}catch(e){}
@@ -118,27 +167,27 @@ function tick(){const e=$('rst');if(!e)return;const t=Math.max(0,Math.floor((res
 setInterval(tick,30000);
 function lbSubmit(){if(!API)return;if(tok&&score>0){const t=tok;tok=null;jf('/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t,score,name:me})}).then(d=>{if(d.rank>0)$('sub').innerHTML+='<br>🎉 You are #'+(+d.rank)+' on the board!';board()}).catch(()=>board())}else board()}
 function showOv(title,sub,btn){$('ttl').textContent=title;$('sub').innerHTML=sub;$('go').textContent=btn;$('ov').classList.remove('hide')}
-function start(){aInit();setName();tok=null;if(API)jf('/start').then(d=>{tok=d.t}).catch(()=>{});sfx('go');hum(.025);en.slice().forEach(drop);bl.splice(0).forEach(b=>{scene.remove(b.m);bp.push(b)});
+function start(){aInit();setName();rk=rmax=rhit=rev=0;news.length=0;{const d=new Date().toISOString().slice(0,10);if(!SV.days.includes(d)){SV.days.push(d);SV.days=SV.days.slice(-10);save()}}seasonCheck();tok=null;if(API)jf('/start').then(d=>{tok=d.t}).catch(()=>{});sfx('go');hum(.025);en.slice().forEach(drop);bl.splice(0).forEach(b=>{scene.remove(b.m);bp.push(b)});
 score=0;lives=3;time=0;up=0;fireT=0;spT=1;combo=0;comboT=0;inv=1;evT=0;evK=0;evLeft=0;
 ship.position.set(0,0,0);ship.visible=true;hearts();$('score').textContent='0';$('combo').textContent='';
 $('ov').classList.add('hide');st='play'}
 function over(){st='over';sfx('over');hum(0);burst(ship.position,40);ship.visible=false;
 if(score>best){best=score;try{localStorage.setItem('sb_best',best)}catch(e){}}
-showOv('Oops! Boom!','Score: <b>'+score.toLocaleString('en-IN')+'</b><br>Best: '+best.toLocaleString('en-IN'),'Play Again');lbSubmit()}
+showOv('Oops! Boom!','Score: <b>'+score.toLocaleString('en-IN')+'</b><br>Best: '+best.toLocaleString('en-IN')+endRewards(),'Play Again');lbSubmit()}
 $('go').addEventListener('click',start);
 showOv('Space Blaster',touch?'Drag the joystick to fly.<br>Your ship shoots automatically!':'Move: WASD / Arrow keys<br>Your ship shoots automatically!','Play');board();
 
-function hit(e){combo++;comboT=1.6;PR.forEach((p,i)=>{if(combo===p[0]){say(p[1]);sfx('praise',i)}});
+function hit(e){combo++;if(combo>rmax)rmax=combo;comboT=1.6;PR.forEach((p,i)=>{if(combo===p[0]){say(p[1]);sfx('praise',i)}});
 $('combo').textContent=combo>1?'Combo x'+combo:'';burst(e.m.position,3);
-if(e.hp>0)sfx('tick');else{sfx('boom');score+=rnd(7,97)*(1+Math.floor(combo/15));$('score').textContent=score.toLocaleString('en-IN');burst(e.m.position,16);drop(e)}}
+if(e.hp>0)sfx('tick');else{sfx('boom');rk++;score+=rnd(7,97)*(1+Math.floor(combo/15));$('score').textContent=score.toLocaleString('en-IN');burst(e.m.position,16);drop(e)}}
 
-function update(dt){
+function update(dt){if(SV.skin=='rainbow')rain(dt);
 for(let i=0;i<N;i++){const k=i*3+2;sa[k]+=dt*45;if(sa[k]>12){sa[k]=-150;sa[k-2]=(R()-.5)*90;sa[k-1]=(R()-.5)*50}}
 sg.attributes.position.needsUpdate=true;
 for(const q of pp)if(q.l>0){q.l-=dt;q.m.position.addScaledVector(q.v,dt);q.m.scale.setScalar(.04+.2*Math.max(q.l,0));if(q.l<=0)q.m.visible=false}
 if(st!='play'){ship.position.y=Math.sin(performance.now()/500)*.3;
 for(const e of en){e.m.position.z+=e.vz*dt;if(e.m.position.z>6)drop(e)}return}
-time+=dt;const p=ship.position,[ix,iy]=inp();
+time+=dt;if((time|0)!==((time-dt)|0))checkAch();const p=ship.position,[ix,iy]=inp();
 p.x=Math.max(-BX,Math.min(BX,p.x+ix*16*dt));p.y=Math.max(-2.2,Math.min(BY,p.y+iy*16*dt));
 const s=Math.min(1,dt*8);ship.rotation.z+=(-ix*.6-ship.rotation.z)*s;ship.rotation.x+=(iy*.25-ship.rotation.x)*s;
 if(inv>0)inv-=dt;ship.visible=inv<=0||Math.floor(inv*12)%2==0;
@@ -146,7 +195,7 @@ if(time>(up+1)*14){up++;const w=W[Math.min(up,W.length-1)];say(up<W.length?w.t:'
 fireT-=dt;if(fireT<=0){fire();fireT=W[Math.min(up,W.length-1)].rate}
 if(comboT>0){comboT-=dt;if(comboT<=0){combo=0;$('combo').textContent=''}}
 evT+=dt;if(evT>30){evT=0;evLeft=6;evType=evK++%2?'sat':'rock';say(evType=='rock'?'☄ Meteor Shower!':'🛰 Junk Zone!','banner');sfx('warn')}
-if(evLeft>0)evLeft-=dt;
+if(evLeft>0){evLeft-=dt;if(evLeft<=0)rev++}
 spT-=dt;if(spT<=0){spT=Math.max(.22,.6-time*.004)*(evLeft>0?.35:1);const sp=30+Math.min(time*.25,35),c=1+(R()<Math.min(.5,time/120)?1:0);
 for(let i=0;i<c;i++){const r=R();spawn(evLeft>0?evType:(r<.6||time<10?'rock':r<.85?'sat':'comet'),sp)}}
 for(let i=bl.length-1;i>=0;i--){const b=bl[i],q=b.m.position;q.z-=70*dt;q.x+=b.vx*dt;let gone=q.z<-120;
@@ -155,7 +204,7 @@ if(gone){scene.remove(b.m);bp.push(b);bl.splice(i,1)}}
 for(let i=en.length-1;i>=0;i--){const e=en[i],z=e.m.position;z.z+=e.vz*dt;
 if(e.type=='rock'){e.body.rotation.x+=dt*e.sp;e.body.rotation.y+=dt*e.sp}else if(e.type=='sat')e.m.rotation.z+=dt*e.sp;
 if(z.z>6){drop(e);continue}
-if(inv<=0&&Math.abs(z.z-p.z)<e.r+.8&&(p.x-z.x)**2+(p.y-z.y)**2<(e.r+.7)**2){burst(z,18);drop(e);lives--;sfx('hurt');hearts();inv=1.5;combo=0;comboT=0;$('combo').textContent='';if(lives<=0){over();return}}}}
+if(inv<=0&&Math.abs(z.z-p.z)<e.r+.8&&(p.x-z.x)**2+(p.y-z.y)**2<(e.r+.7)**2){burst(z,18);drop(e);lives--;rhit=1;sfx('hurt');hearts();inv=1.5;combo=0;comboT=0;$('combo').textContent='';if(lives<=0){over();return}}}}
 
 let last=performance.now();
 let slow=0,fr=0;
