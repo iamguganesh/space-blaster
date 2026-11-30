@@ -87,7 +87,7 @@ const stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.3
 
 // ---- Input ----
 const keys={},joy={x:0,y:0},stick=$('stick'),knob=$('knob');let jid=null;
-addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;keys[e.code]=1;if(e.code=='KeyM')mute();if((e.code=='Space'||e.code=='Enter')&&st!='play'&&$('rp').classList.contains('hide'))start()});
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;keys[e.code]=1;if(e.code=='KeyM')mute();if(e.code=='KeyP'||e.code=='Escape')pause();if((e.code=='Space'||e.code=='Enter')&&st!='play'&&$('rp').classList.contains('hide'))go()});
 addEventListener('keyup',e=>keys[e.code]=0);
 function jm(e){const r=stick.getBoundingClientRect(),dx0=e.clientX-(r.left+r.width/2),dy0=e.clientY-(r.top+r.height/2),m=r.width/2,d=Math.hypot(dx0,dy0),k=d>m?m/d:1,dx=dx0*k,dy=dy0*k;joy.x=dx/m;joy.y=-dy/m;knob.style.transform=`translate(${dx}px,${dy}px)`}
 stick.addEventListener('pointerdown',e=>{jid=e.pointerId;stick.setPointerCapture(jid);jm(e)});
@@ -101,11 +101,22 @@ let st='menu',score=0,lives=3,time=0,up=0,fireT=0,spT=0,combo=0,comboT=0,inv=0,e
 const PR=[[5,'Nice!'],[10,'Great!'],[20,'Awesome!'],[35,'Super!'],[50,'Fantastic!'],[75,'Incredible!'],[100,'LEGENDARY!']];
 function say(t,id){const el=$(id||'praise');el.textContent=t;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
 function hearts(){$('lives').textContent='♥'.repeat(Math.max(lives,0))+'♡'.repeat(3-Math.max(lives,0))}
+// ---- Power-ups, shield, camera shake ----
+let shield=0,shake=0;
+const shM=mesh(G.sph,new THREE.MeshBasicMaterial({color:0x4dd8ff,transparent:true,opacity:.25}),1.7,1.5,2);shM.visible=false;ship.add(shM);
+const pus=[],puPool=[];
+function dropPU(p){if(R()>.07)return;const heal=lives<3&&R()<.5,u=puPool.pop()||{m:mesh(G.ico,bas(0x4dd8ff),.5,.5,.5)};u.k=heal?'h':'s';u.m.material=bas(heal?0xff5ea8:0x4dd8ff);u.m.position.copy(p);scene.add(u.m);pus.push(u)}
+function clearPU(){pus.splice(0).forEach(u=>{scene.remove(u.m);puPool.push(u)});shield=0;shake=0;shM.visible=false}
+function updPU(dt,p){for(let i=pus.length-1;i>=0;i--){const u=pus[i],q=u.m.position;q.z+=26*dt;u.m.rotation.y+=dt*3;u.m.rotation.x+=dt*2;let gone=q.z>6;
+if(!gone&&Math.abs(q.z-p.z)<1.5&&(q.x-p.x)**2+(q.y-p.y)**2<2.2){gone=true;if(u.k=='h'){lives=Math.min(3,lives+1);hearts();say('💖 Extra life!','toast')}else{shield=8;say('🛡️ Shield!','toast')}sfx('up');burst(q,10,0x4dd8ff)}
+if(gone){scene.remove(u.m);puPool.push(u);pus.splice(i,1)}}
+shield=Math.max(0,shield-dt);shM.visible=shield>0&&(shield>2||((shield*8)|0)%2==0);
+if(shake>0){shake-=dt;cam.position.x=(R()-.5)*shake*1.2;cam.position.y=2.5+(R()-.5)*shake*1.2;if(shake<=0){cam.position.x=0;cam.position.y=2.5}}}
 // ---- Rewards: achievements, 2-day season track, unlockable ships (saved on this device) ----
-const SV={stars:0,kills:0,score:0,runs:0,days:[],ach:{},own:['pink'],skin:'pink',sid:0,sp:0,tier:0,badges:[]};
+const SV={stars:0,kills:0,score:0,runs:0,days:[],ach:{},own:['pink'],skin:'pink',sid:0,sp:0,tier:0,badges:[],tro:[]};
 try{Object.assign(SV,JSON.parse(localStorage.getItem('sb_save')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('sb_save',JSON.stringify(SV))}catch(e){}};
-let rk=0,rmax=0,rhit=0,rev=0,tab=0;const news=[];
+let rk=0,rmax=0,rhit=0,rev=0,tab=0,hof=[];const news=[];
 const WIN=48*36e5,S0=10393,sidNow=()=>Math.floor(Date.now()/WIN);
 const ACH=[
 {id:'first',i:'🎯',n:'First Blast',d:'Destroy your first space object',s:10,t:()=>rk>=1},
@@ -120,7 +131,7 @@ const ACH=[
 {id:'ev',i:'☄️',n:'Storm Rider',d:'Survive a Meteor Shower or Junk Zone',s:25,t:()=>rev>=1},
 {id:'d3',i:'📅',n:'Regular Pilot',d:'Play on 3 different days',s:30,t:()=>SV.days.length>=3,p:()=>[SV.days.length,3]}];
 const TI=[{p:2000,s:20},{p:8000,s:40},{p:20000,s:80},{p:50000,s:150},{p:100000,s:300,skin:'royal'}];
-const SK=[{id:'pink',n:'Pinky',c:0,b:0xff5ea8,w:0xffc93c,f:0x4dd8ff,p:0x7cff6b},{id:'ocean',n:'Ocean',c:60,b:0x2f9bff,w:0xbfefff,f:0xffffff},{id:'lime',n:'Lime',c:120,b:0x7cff6b,w:0x1fa34a,f:0xffe45c},{id:'gold',n:'Golden',c:250,b:0xffc93c,w:0xfff1a8,f:0xff8a3d},{id:'rainbow',n:'Rainbow',c:500,r:1},{id:'royal',n:'Royal',c:0,b:0xb07cff,w:0xffe45c,f:0xffd84a,crown:1,lock:1}];
+const SK=[{id:'pink',n:'Pinky',c:0,b:0xff5ea8,w:0xffc93c,f:0x4dd8ff,p:0x7cff6b},{id:'ocean',n:'Ocean',c:60,b:0x2f9bff,w:0xbfefff,f:0xffffff},{id:'lime',n:'Lime',c:120,b:0x7cff6b,w:0x1fa34a,f:0xffe45c},{id:'gold',n:'Golden',c:250,b:0xffc93c,w:0xfff1a8,f:0xff8a3d},{id:'rainbow',n:'Rainbow',c:500,r:1},{id:'royal',n:'Royal',c:0,b:0xb07cff,w:0xffe45c,f:0xffd84a,crown:1,lock:1,tag:'season reward'},{id:'champ',n:'Champion',c:0,b:0xffffff,w:0xffc93c,f:0xff5ea8,crown:1,lock:1,tag:'#1 prize'},{id:'silver',n:'Silver Wings',c:0,b:0xcfd6e6,w:0x9aa5bd,f:0xffffff,lock:1,tag:'#2 prize'},{id:'bronze',n:'Bronze Wings',c:0,b:0xd98a4a,w:0x8a4f24,f:0xffc93c,lock:1,tag:'#3 prize'}];
 const RM=[0,1,2].map(()=>new THREE.MeshLambertMaterial({flatShading:true}));let rh=0;
 function rain(dt){rh+=dt*.4;RM.forEach((m,i)=>m.color.setHSL((rh+i/3)%1,.9,.6))}
 function applySkin(){const k=SK.find(x=>x.id==SV.skin)||SK[0];SH.body.material=k.r?RM[0]:lam(k.b);SH.wing.material=k.r?RM[1]:lam(k.w);SH.fin.material=k.r?RM[2]:lam(k.f);SH.pod.forEach(p=>p.material=k.r?RM[2]:lam(k.p||k.f));SH.crown.visible=!!k.crown}
@@ -138,10 +149,13 @@ else if(tab==1){const t=Math.max(0,Math.floor(((sidNow()+1)*WIN-Date.now())/1000
 mk('div','sh','Season '+(sidNow()-S0+1)+' · ends in '+Math.floor(t/86400)+'d '+Math.floor(t%86400/3600)+'h '+Math.floor(t%3600/60)+'m',c);
 mk('div','sp2','Season points: '+SV.sp.toLocaleString('en-IN')+'. The score of every game adds up. Resets with the leaderboard.',c);
 TI.forEach((x,i)=>{const d=SV.tier>i,r=mk('div','ri'+(d?' done':''),null,c);mk('span','ic',d?'✔':i+1,r);const m=mk('div','tx',null,r);mk('b',null,x.p.toLocaleString('en-IN')+' points',m);mk('div',null,'+'+x.s+'⭐'+(x.skin?' + Royal Ship with a crown!':''),m);mk('i',null,null,mk('div','bar',null,m)).style.width=Math.min(100,SV.sp/x.p*100)+'%'});
+mk('div','sh','🏆 Season prizes',c);mk('div','sp2','Finish top 3 on the leaderboard when a season ends to win an exclusive ship (only top 3 can ever have it). #1 also gets a 👑 next to their name for everyone to see.',c);
+if(SV.tro.length)mk('div','sp2','Your trophies: '+SV.tro.map(t=>'Season '+(t[0]-S0+1)+' #'+t[1]).join(' · '),c);
+if(hof.length){mk('div','sh','👑 Past champions',c);hof.slice().reverse().forEach(x=>mk('div','sp2','Season '+(x.w-S0+1)+': '+x.n+' · '+x.s.toLocaleString('en-IN'),c))}
 if(SV.badges.length){mk('div','sh','Past season badges',c);mk('div','sp2',SV.badges.map(b=>'Season '+b[0]+': tier '+b[1]).join(' · '),c)}}
 else SK.forEach(k=>{const own=SV.own.includes(k.id),r=mk('div','ri'+(SV.skin==k.id?' done':''),null,c),w=mk('span','sw',null,r);
 w.style.background=k.r?'linear-gradient(90deg,red,orange,yellow,lime,cyan,blue,violet)':'#'+k.b.toString(16).padStart(6,'0');
-mk('div','tx',k.n+(k.lock?' (season reward)':''),r);
+mk('div','tx',k.n+(k.tag?' ('+k.tag+')':''),r);
 const b=mk('button','rb',SV.skin==k.id?'Equipped':own?'Equip':k.lock?'🔒':'⭐ '+k.c,r);
 b.onclick=()=>{if(own)SV.skin=k.id;else if(!k.lock&&SV.stars>=k.c){SV.stars-=k.c;SV.own.push(k.id);SV.skin=k.id}else return;applySkin();save();renderRw()}})}
 $('rw').onclick=()=>{tab=0;$('rp').classList.remove('hide');renderRw()};
@@ -158,30 +172,41 @@ const bad=n=>{const t=n.toLowerCase().replace(/0/g,'o').replace(/[1!]/g,'i').rep
 function setName(){let n=$('nm').value.replace(/[^A-Za-z0-9 ]/g,'').replace(/\s+/g,' ').trim().slice(0,14);if(n.length<3||bad(n))n=me&&!bad(me)?me:'Player'+rnd(100,999);me=n;$('nm').value=n;try{localStorage.setItem('sb_name',n)}catch(e){}}
 const jf=(p,o)=>fetch(API+p,o).then(r=>r.json());
 const el=(c,t)=>{const d=document.createElement('div');d.className=c;d.textContent=t;return d};
-function board(){if(!API)return;jf('/board').then(d=>{resetAt=Date.now()+d.resetIn;const L=$('lb');L.textContent='';
+function board(){if(!API)return;jf('/board').then(d=>{resetAt=Date.now()+d.resetIn;hof=d.hof||[];claim();const L=$('lb');L.textContent='';
 const h=el('lh','');h.id='rst';L.appendChild(h);
 if(d.prev)L.appendChild(el('lp','👑 Last winner: '+d.prev.n+' · '+d.prev.s.toLocaleString('en-IN')));
-d.top.forEach((x,i)=>{const r=el('lr'+(x.n===me?' you':''),'');r.append(el('',(i+1)+'. '+x.n),el('b',x.s.toLocaleString('en-IN')));L.appendChild(r)});
+d.top.forEach((x,i)=>{const r=el('lr'+(x.n===me?' you':''),'');r.append(el('',(i+1)+'. '+x.n+(x.w?' 👑'+(x.w>1?'×'+x.w:''):'')),el('b',x.s.toLocaleString('en-IN')));L.appendChild(r)});
 if(!d.top.length)L.appendChild(el('','Be the first on the board!'));tick()}).catch(()=>{})}
 function tick(){const e=$('rst');if(!e)return;const t=Math.max(0,Math.floor((resetAt-Date.now())/1000));e.textContent='🏆 Top 10 · resets in '+Math.floor(t/86400)+'d '+Math.floor(t%86400/3600)+'h '+Math.floor(t%3600/60)+'m'}
 setInterval(tick,30000);
-function lbSubmit(){if(!API)return;if(tok&&score>0){const t=tok;tok=null;jf('/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t,score,name:me})}).then(d=>{if(d.rank>0)$('sub').innerHTML+='<br>🎉 You are #'+(+d.rank)+' on the board!';board()}).catch(()=>board())}else board()}
-function showOv(title,sub,btn){$('ttl').textContent=title;$('sub').innerHTML=sub;$('go').textContent=btn;$('ov').classList.remove('hide')}
-function start(){aInit();setName();rk=rmax=rhit=rev=0;news.length=0;{const d=new Date().toISOString().slice(0,10);if(!SV.days.includes(d)){SV.days.push(d);SV.days=SV.days.slice(-10);save()}}seasonCheck();tok=null;if(API)jf('/start').then(d=>{tok=d.t}).catch(()=>{});sfx('go');hum(.025);en.slice().forEach(drop);bl.splice(0).forEach(b=>{scene.remove(b.m);bp.push(b)});
+function lbSubmit(){if(!API)return;const msg=t=>{$('sub').innerHTML+='<br>'+t};
+if(tok&&score>0){const t=tok;tok=null;jf('/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t,score,name:me,pid})}).then(d=>{if(d.rank>0)msg('🎉 You are #'+(+d.rank)+' on the board!');else if(d.ok)msg('Keep going to reach the Top 10!');else msg('⚠️ Score not saved ('+String(d.error).replace(/[^a-z ]/gi,'')+')');board()}).catch(()=>{msg('⚠️ Could not reach the leaderboard');board()})}else{if(score>0)msg('⚠️ Leaderboard was not connected when this game started');board()}}
+
+let pid='';try{pid=localStorage.getItem('sb_pid')||''}catch(e){}
+if(!/^[a-f0-9]{32}$/.test(pid)){pid=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('sb_pid',pid)}catch(e){}}
+function claim(){if(!API)return;jf('/claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pid})}).then(d=>{let n=0;(d.wins||[]).forEach(x=>{if(SV.tro.some(t=>t[0]==x.w))return;SV.tro.push([x.w,x.r]);const id=['champ','silver','bronze'][x.r-1];if(id&&!SV.own.includes(id))SV.own.push(id);SV.stars+=[500,250,100][x.r-1]||0;n++;
+if(st!='play')$('sub').innerHTML+='<br>🏆 You finished #'+(+x.r)+' in Season '+(x.w-S0+1)+'! New ship unlocked!'});if(n){save();rwLabel();if(!$('rp').classList.contains('hide'))renderRw()}}).catch(()=>{})}
+// ---- Pause & share ----
+function pause(){if(st!='play')return;st='pause';hum(0);showOv('Paused','Take a breather! 🌟','Resume')}
+function go(){if(st=='pause'){st='play';hum(.025);$('pz').style.display='block';$('ov').classList.add('hide')}else start()}
+$('pz').onclick=pause;
+$('sh').onclick=async()=>{const u=location.href.split('#')[0],t='I scored '+score.toLocaleString('en-IN')+' in Space Blaster! Can you beat me? 🚀';try{if(navigator.share)await navigator.share({title:'Space Blaster',text:t,url:u});else{await navigator.clipboard.writeText(t+' '+u);$('sh').textContent='✅ Copied!'}}catch(e){}};
+function showOv(title,sub,btn){$('sh').style.display='none';$('sh').textContent='📤 Share score';$('pz').style.display='none';$('ttl').textContent=title;$('sub').innerHTML=sub;$('go').textContent=btn;$('ov').classList.remove('hide')}
+function start(){aInit();setName();rk=rmax=rhit=rev=0;news.length=0;clearPU();$('pz').style.display='block';{const d=new Date().toISOString().slice(0,10);if(!SV.days.includes(d)){SV.days.push(d);SV.days=SV.days.slice(-10);save()}}seasonCheck();tok=null;if(API)jf('/start').then(d=>{tok=d.t}).catch(()=>{});sfx('go');hum(.025);en.slice().forEach(drop);bl.splice(0).forEach(b=>{scene.remove(b.m);bp.push(b)});
 score=0;lives=3;time=0;up=0;fireT=0;spT=1;combo=0;comboT=0;inv=1;evT=0;evK=0;evLeft=0;
 ship.position.set(0,0,0);ship.visible=true;hearts();$('score').textContent='0';$('combo').textContent='';
 $('ov').classList.add('hide');st='play'}
-function over(){st='over';sfx('over');hum(0);burst(ship.position,40);ship.visible=false;
+function over(){st='over';clearPU();sfx('over');hum(0);burst(ship.position,40);ship.visible=false;
 if(score>best){best=score;try{localStorage.setItem('sb_best',best)}catch(e){}}
-showOv('Oops! Boom!','Score: <b>'+score.toLocaleString('en-IN')+'</b><br>Best: '+best.toLocaleString('en-IN')+endRewards(),'Play Again');lbSubmit()}
-$('go').addEventListener('click',start);
+showOv('Oops! Boom!','Score: <b>'+score.toLocaleString('en-IN')+'</b><br>Best: '+best.toLocaleString('en-IN')+endRewards(),'Play Again');$('sh').style.display='block';lbSubmit()}
+$('go').addEventListener('click',go);
 showOv('Space Blaster',touch?'Drag the joystick to fly.<br>Your ship shoots automatically!':'Move: WASD / Arrow keys<br>Your ship shoots automatically!','Play');board();
 
 function hit(e){combo++;if(combo>rmax)rmax=combo;comboT=1.6;PR.forEach((p,i)=>{if(combo===p[0]){say(p[1]);sfx('praise',i)}});
 $('combo').textContent=combo>1?'Combo x'+combo:'';burst(e.m.position,3);
-if(e.hp>0)sfx('tick');else{sfx('boom');rk++;score+=rnd(7,97)*(1+Math.floor(combo/15));$('score').textContent=score.toLocaleString('en-IN');burst(e.m.position,16);drop(e)}}
+if(e.hp>0)sfx('tick');else{sfx('boom');rk++;dropPU(e.m.position);score+=rnd(7,97)*(1+Math.floor(combo/15));$('score').textContent=score.toLocaleString('en-IN');burst(e.m.position,16);drop(e)}}
 
-function update(dt){if(SV.skin=='rainbow')rain(dt);
+function update(dt){if(st=='pause')return;if(SV.skin=='rainbow')rain(dt);
 for(let i=0;i<N;i++){const k=i*3+2;sa[k]+=dt*45;if(sa[k]>12){sa[k]=-150;sa[k-2]=(R()-.5)*90;sa[k-1]=(R()-.5)*50}}
 sg.attributes.position.needsUpdate=true;
 for(const q of pp)if(q.l>0){q.l-=dt;q.m.position.addScaledVector(q.v,dt);q.m.scale.setScalar(.04+.2*Math.max(q.l,0));if(q.l<=0)q.m.visible=false}
@@ -189,7 +214,7 @@ if(st!='play'){ship.position.y=Math.sin(performance.now()/500)*.3;
 for(const e of en){e.m.position.z+=e.vz*dt;if(e.m.position.z>6)drop(e)}return}
 time+=dt;if((time|0)!==((time-dt)|0))checkAch();const p=ship.position,[ix,iy]=inp();
 p.x=Math.max(-BX,Math.min(BX,p.x+ix*16*dt));p.y=Math.max(-2.2,Math.min(BY,p.y+iy*16*dt));
-const s=Math.min(1,dt*8);ship.rotation.z+=(-ix*.6-ship.rotation.z)*s;ship.rotation.x+=(iy*.25-ship.rotation.x)*s;
+updPU(dt,p);const s=Math.min(1,dt*8);ship.rotation.z+=(-ix*.6-ship.rotation.z)*s;ship.rotation.x+=(iy*.25-ship.rotation.x)*s;
 if(inv>0)inv-=dt;ship.visible=inv<=0||Math.floor(inv*12)%2==0;
 if(time>(up+1)*14){up++;const w=W[Math.min(up,W.length-1)];say(up<W.length?w.t:'Power Boost!','upg');sfx('up');burst(p,20,0xffe45c)}
 fireT-=dt;if(fireT<=0){fire();fireT=W[Math.min(up,W.length-1)].rate}
@@ -204,11 +229,11 @@ if(gone){scene.remove(b.m);bp.push(b);bl.splice(i,1)}}
 for(let i=en.length-1;i>=0;i--){const e=en[i],z=e.m.position;z.z+=e.vz*dt;
 if(e.type=='rock'){e.body.rotation.x+=dt*e.sp;e.body.rotation.y+=dt*e.sp}else if(e.type=='sat')e.m.rotation.z+=dt*e.sp;
 if(z.z>6){drop(e);continue}
-if(inv<=0&&Math.abs(z.z-p.z)<e.r+.8&&(p.x-z.x)**2+(p.y-z.y)**2<(e.r+.7)**2){burst(z,18);drop(e);lives--;rhit=1;sfx('hurt');hearts();inv=1.5;combo=0;comboT=0;$('combo').textContent='';if(lives<=0){over();return}}}}
+if(inv<=0&&Math.abs(z.z-p.z)<e.r+.8&&(p.x-z.x)**2+(p.y-z.y)**2<(e.r+.7)**2){burst(z,18);drop(e);if(shield>0){shield=0;inv=.6;sfx('tick');continue}lives--;rhit=1;shake=.35;if(navigator.vibrate)navigator.vibrate(60);sfx('hurt');hearts();inv=1.5;combo=0;comboT=0;$('combo').textContent='';if(lives<=0){over();return}}}}
 
 let last=performance.now();
 let slow=0,fr=0;
-document.addEventListener('visibilitychange',()=>{last=performance.now();if(AU.c){if(document.hidden)AU.c.suspend();else if(st=='play'||AU.on)AU.c.resume()}});
+document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden)pause();if(AU.c){if(document.hidden)AU.c.suspend();else if(st=='play'||AU.on)AU.c.resume()}});
 function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000,dt=Math.min(raw,.05);last=now;
 if(raw<.5){fr++;slow+=raw>.03?1:-.5;if(slow<0)slow=0;if(slow>90&&PRX>1){PRX=Math.max(1,PRX-.25);renderer.setPixelRatio(PRX);resize();slow=0}}
 update(dt);renderer.render(scene,cam)}

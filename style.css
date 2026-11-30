@@ -40,3 +40,5 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0b30;font-family:"T
 .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.2);margin-top:5px}.bar i{display:block;height:100%;background:#ffc93c;border-radius:4px}
 .sh{font-weight:800;color:#4dd8ff;margin:4px 0}.sp2{font-size:13px;opacity:.85;margin-bottom:8px}
 .sw{width:34px;height:34px;border-radius:50%;border:2px solid #fff}.rb{font:inherit;font-size:14px;font-weight:800;color:#fff;background:#2f7cff;border:0;border-radius:14px;padding:7px 12px;cursor:pointer}
+#pz{display:none;position:fixed;left:calc(12px + env(safe-area-inset-left));top:calc(56px + env(safe-area-inset-top));width:44px;height:44px;border:0;border-radius:50%;font-size:20px;background:rgba(255,255,255,.18);color:#fff;cursor:pointer;z-index:5}
+#sh{display:none;font:inherit;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(#58d68d,#27ae60);border:0;border-radius:40px;padding:9px 26px;box-shadow:0 5px 0 #1b7a43;cursor:pointer}
