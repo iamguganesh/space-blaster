@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Star Blaster</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div id="score">0</div>
+  <div id="lives">♥♥♥</div>
+  <div id="combo"></div>
+  <div id="praise"></div>
+  <div id="banner"></div>
+  <div id="upg"></div>
+</div>
+<button id="mute" tabindex="-1" aria-label="Sound on/off">🔊</button>
+<div id="stick"><div id="knob"></div></div>
+<div id="ov">
+  <h1 id="ttl">Star Blaster</h1>
+  <p id="sub"></p>
+  <button id="go">Play</button>
+  <div id="me">Your name: <input id="nm" maxlength="14" placeholder="Type a name" autocomplete="off" spellcheck="false"></div>
+  <div id="lb"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
