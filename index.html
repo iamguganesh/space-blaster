@@ -33,7 +33,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoGame","name":"Space Blaster","alternateName":["Star Blaster","K.G.ZENON Space Blaster","ZENON Space Blaster"],"description":"Play Space Blaster free in your browser. A colorful endless 3D space shooter by K.G.ZENON Games, a fictional ZENON game for kids 8+ with a live leaderboard.","url":"https://iamguganesh.github.io/space-blaster/","image":"https://iamguganesh.github.io/space-blaster/preview.png","genre":["Shooter","Arcade","Space"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","playMode":"SinglePlayer","inLanguage":"en","audience":{"@type":"PeopleAudience","suggestedMinAge":8},"author":{"@type":"Organization","name":"K.G.ZENON Games"},"publisher":{"@type":"Organization","name":"K.G.ZENON Games","logo":{"@type":"ImageObject","url":"https://iamguganesh.github.io/space-blaster/logo-512.webp"}},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -45,6 +45,7 @@
   <div id="banner"></div>
   <div id="upg"></div>
   <div id="toast"></div>
+  <div id="bb"><i id="bbi"></i></div>
 </div>
 <button id="mute" tabindex="-1" aria-label="Sound on/off">🔊</button>
 <button id="pz" aria-label="Pause" tabindex="-1">⏸</button>
@@ -60,8 +61,14 @@
   </div>
   <img id="logo" src="logo-512.webp" width="128" height="128" alt="K.G.ZENON Games logo">
   <h1>Space Blaster</h1>
+  <div id="hero" aria-label="Your ship"></div>
   <button id="pl">▶ Play</button>
-  <div id="hb"><button data-p="0"><span>🏆</span>Leaderboard</button><button data-p="1"><span>🏅</span>Achievements</button><button data-p="2"><span>🚀</span>Ships</button><button data-p="3"><span>🎯</span>Season</button></div>
+  <div id="hb"><button data-p="0"><span>🏆</span>Leaderboard</button><button data-p="h"><span>🚀</span>Hangar</button><button data-p="2"><span>🎯</span>Missions</button></div>
+</div>
+<div id="hg" class="hide">
+  <div id="hgt"><b>🚀 Hangar</b><span id="hgsh"></span><button id="hgx" aria-label="Close">✕</button></div>
+  <div id="stage"><button id="hl" aria-label="Previous ship">◀</button><button id="hr" aria-label="Next ship">▶</button><div id="lockv">🔒</div></div>
+  <div id="hgi"><div><span id="hgn"></span><span id="hgr"></span></div><div id="hgc"></div><div id="hgs"></div><div id="hgp"></div><div id="hgq"></div><button id="hge">Equip</button></div>
 </div>
 <div id="ov" class="hide">
   <h2 id="ttl">Space Blaster</h2>
@@ -73,7 +80,7 @@
 <div id="rp" class="hide">
   <div id="rbox">
     <div id="rtop"><b id="rstars">⭐ 0</b><span>Space Blaster</span><button id="rx" aria-label="Close">✕</button></div>
-    <div id="rtabs"><button data-t="0">🏆 Board</button><button data-t="1">🏅 Badges</button><button data-t="2">🚀 Ships</button><button data-t="3">🎯 Season</button></div>
+    <div id="rtabs"><button data-t="0">🏆 Board</button><button data-t="1">👤 Profile</button><button data-t="2">🎯 Missions</button></div>
     <div id="rbody"></div>
   </div>
 </div>
@@ -83,6 +90,6 @@
 </section>
 <noscript>Space Blaster by K.G.ZENON Games needs JavaScript to play.</noscript>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="game.js?v=7"></script>
+<script src="game.js?v=13"></script>
 </body>
 </html>
