@@ -121,3 +121,8 @@ body.hm #hud{visibility:hidden}
 #hgp{display:none;margin:10px 0 0;padding:10px 12px;border-radius:14px;background:rgba(255,106,43,.16);border:1px solid rgba(255,140,60,.65);font-size:13px;line-height:1.4}
 @keyframes gl2{0%,100%{box-shadow:0 0 6px 1px rgba(255,140,40,.6)}50%{box-shadow:0 0 16px 4px rgba(255,200,60,.95)}}
 #hgr.art{background:linear-gradient(90deg,#ff3d3d,#ffb21e);color:#fff!important;border-color:#ffd84a!important;animation:gl2 1.6s ease-in-out infinite}
+/* gear */
+#coins{position:absolute;left:16px;top:calc(48px + env(safe-area-inset-top));font-size:16px;font-weight:800;color:#ffd84a}
+#pz{top:calc(80px + env(safe-area-inset-top))}
+#hgm{display:flex;gap:8px;padding:6px 14px 8px;background:rgba(10,10,48,.6)}
+#hgm button{flex:1;font:inherit;font-size:15px;font-weight:800;color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:12px;padding:8px;cursor:pointer}#hgm button.on{background:#ff3d8f}

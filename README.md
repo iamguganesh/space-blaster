@@ -15,7 +15,7 @@ A free game by **K.G.ZENON Games**. A colorful, endless **3D space shooter** tha
 - **v2.0**: home page, 50+ achievements, 13 ships (Common to Grand) earned by skill, pilot levels and a 2-day season track
 - **Global leaderboard**: Top 10 for everyone, resets every 2 days, with the last winner shown 👑
 - **Sound effects** made right in the browser, with a mute button
-- **Kid-friendly**: bright colors, cute enemies, no blood or scary stuff
+- **Friendly look**: bright colors, cute enemies, no blood or scary stuff
 - **Tiny and fast**: about 13 KB of game code, plus the Three.js library
 
 ## 🎮 Controls

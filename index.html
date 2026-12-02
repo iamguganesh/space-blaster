@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Space Blaster – Free 3D Space Shooter Game | K.G.ZENON Games</title>
-<meta name="description" content="Play Space Blaster free in your browser. A colorful endless 3D space shooter by K.G.ZENON Games, a fictional ZENON game for kids 8+ with a live leaderboard.">
-<meta name="keywords" content="K.G.ZENON games, ZENON fictional game, space blaster game, space shooter game, free browser game, 3D space game, kids game">
+<meta name="description" content="Play Space Blaster free in your browser. A colorful endless 3D space shooter by K.G.ZENON Games, a fictional ZENON game with a live leaderboard.">
+<meta name="keywords" content="K.G.ZENON games, ZENON fictional game, space blaster game, space shooter game, free browser game, 3D space game">
 <meta name="author" content="K.G.ZENON Games">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#0b0b30">
@@ -16,14 +16,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="K.G.ZENON Games">
 <meta property="og:title" content="Space Blaster – Free 3D Space Shooter Game | K.G.ZENON Games">
-<meta property="og:description" content="Play Space Blaster free in your browser. A colorful endless 3D space shooter by K.G.ZENON Games, a fictional ZENON game for kids 8+ with a live leaderboard.">
+<meta property="og:description" content="Play Space Blaster free in your browser. A colorful endless 3D space shooter by K.G.ZENON Games, a fictional ZENON game with a live leaderboard.">
 <meta property="og:url" content="https://iamguganesh.github.io/space-blaster/">
 <meta property="og:image" content="https://iamguganesh.github.io/space-blaster/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Space Blaster – Free 3D Space Shooter Game | K.G.ZENON Games">
-<meta name="twitter:description" content="Play Space Blaster free in your browser. A colorful endless 3D space shooter by K.G.ZENON Games, a fictional ZENON game for kids 8+ with a live leaderboard.">
+<meta name="twitter:description" content="Play Space Blaster free in your browser. A colorful endless 3D space shooter by K.G.ZENON Games, a fictional ZENON game with a live leaderboard.">
 <meta name="twitter:image" content="https://iamguganesh.github.io/space-blaster/preview.png">
 
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -31,9 +31,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"VideoGame","name":"Space Blaster","alternateName":["Star Blaster","K.G.ZENON Space Blaster","ZENON Space Blaster"],"description":"Play Space Blaster free in your browser. A colorful endless 3D space shooter by K.G.ZENON Games, a fictional ZENON game for kids 8+ with a live leaderboard.","url":"https://iamguganesh.github.io/space-blaster/","image":"https://iamguganesh.github.io/space-blaster/preview.png","genre":["Shooter","Arcade","Space"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","playMode":"SinglePlayer","inLanguage":"en","audience":{"@type":"PeopleAudience","suggestedMinAge":8},"author":{"@type":"Organization","name":"K.G.ZENON Games"},"publisher":{"@type":"Organization","name":"K.G.ZENON Games","logo":{"@type":"ImageObject","url":"https://iamguganesh.github.io/space-blaster/logo-512.webp"}},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"VideoGame","name":"Space Blaster","alternateName":["Star Blaster","K.G.ZENON Space Blaster","ZENON Space Blaster"],"description":"Play Space Blaster free in your browser. A colorful endless 3D space shooter by K.G.ZENON Games, a fictional ZENON game with a live leaderboard.","url":"https://iamguganesh.github.io/space-blaster/","image":"https://iamguganesh.github.io/space-blaster/preview.png","genre":["Shooter","Arcade","Space"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","playMode":"SinglePlayer","inLanguage":"en","author":{"@type":"Organization","name":"K.G.ZENON Games"},"publisher":{"@type":"Organization","name":"K.G.ZENON Games","logo":{"@type":"ImageObject","url":"https://iamguganesh.github.io/space-blaster/logo-512.webp"}},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -45,6 +45,7 @@
   <div id="banner"></div>
   <div id="upg"></div>
   <div id="toast"></div>
+  <div id="coins">🪙 0</div>
   <div id="bb"><i id="bbi"></i></div>
 </div>
 <button id="mute" tabindex="-1" aria-label="Sound on/off">🔊</button>
@@ -67,6 +68,7 @@
 </div>
 <div id="hg" class="hide">
   <div id="hgt"><b>🚀 Hangar</b><span id="hgsh"></span><button id="hgx" aria-label="Close">✕</button></div>
+  <div id="hgm"><button data-m="0">🚀 Ships</button><button data-m="1">🛠️ Gear</button></div>
   <div id="stage"><button id="hl" aria-label="Previous ship">◀</button><button id="hr" aria-label="Next ship">▶</button><div id="lockv">🔒</div></div>
   <div id="hgi"><div><span id="hgn"></span><span id="hgr"></span></div><div id="hgc"></div><div id="hgs"></div><div id="hgp"></div><div id="hgq"></div><button id="hge">Equip</button></div>
 </div>
@@ -86,10 +88,10 @@
 </div>
 <section class="seo">
   <h2>Space Blaster – free space shooter game by K.G.ZENON Games</h2>
-  <p>Space Blaster is a free, endless 3D space shooter you can play in your browser on phone or laptop. It is a fictional ZENON game by K.G.ZENON Games: fly your spaceship, blast space rocks and broken satellites, build combos and climb the live leaderboard that resets every two days. Made for kids 8 and up.</p>
+  <p>Space Blaster is a free, endless 3D space shooter you can play in your browser on phone or laptop. It is a fictional ZENON game by K.G.ZENON Games: fly your spaceship, blast space rocks and broken satellites, build combos and climb the live leaderboard that resets every two days.</p>
 </section>
 <noscript>Space Blaster by K.G.ZENON Games needs JavaScript to play.</noscript>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="game.js?v=13"></script>
+<script src="game.js?v=12"></script>
 </body>
 </html>
